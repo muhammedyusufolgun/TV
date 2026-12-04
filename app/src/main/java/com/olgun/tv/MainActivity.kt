@@ -57,8 +57,6 @@ class MainActivity:Activity(){
  list.addView(TextView(this).apply{text=(if(domestic)"Yerli" else "Yabancı")+" • "+cat;textSize=19f;setTextColor(color);setPadding(0,dp(12),0,dp(6))})
  for(c in items){
  val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(12),dp(8),dp(12),dp(8));setBackgroundColor(Color.WHITE);setOnClickListener{try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(c.url)).addCategory(Intent.CATEGORY_BROWSABLE))}catch(e:Exception){Toast.makeText(this@MainActivity,"Tarayıcı bulunamadı",Toast.LENGTH_LONG).show()}}}
- val emblem=TextView(this).apply{text=c.name.split(" ").take(2).map{it.take(1)}.joinToString("");gravity=Gravity.CENTER;textSize=16f;setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(color);cornerRadius=dp(8).toFloat()}}
- row.addView(emblem,LinearLayout.LayoutParams(dp(44),dp(44)))
  row.addView(TextView(this).apply{text=c.name;textSize=16f;setTextColor(Color.rgb(15,23,42));setSingleLine(true);ellipsize=android.text.TextUtils.TruncateAt.END;setPadding(dp(12),0,dp(8),0)},LinearLayout.LayoutParams(0,-2,1f))
  row.addView(TextView(this).apply{text="›";textSize=25f;setTextColor(Color.GRAY)})
  list.addView(row,LinearLayout.LayoutParams(-1,dp(64)))
