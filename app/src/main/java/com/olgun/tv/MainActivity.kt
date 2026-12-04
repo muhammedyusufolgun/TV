@@ -41,7 +41,7 @@ class MainActivity:Activity(){
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(248,250,252))}
  setContentView(root)
  root.setOnApplyWindowInsetsListener{v,i->v.setPadding(dp(10),i.systemWindowInsetTop+dp(8),dp(10),i.systemWindowInsetBottom);i}
- root.addView(TextView(this).apply{text="TV • Yayın rehberi";textSize=24f;setTextColor(Color.rgb(15,23,42))})
+ root.addView(TextView(this).apply{text="TV • Canlı yayınlar";textSize=24f;setTextColor(Color.rgb(15,23,42))})
  search=EditText(this).apply{hint="Tüm kanallarda ara";setSingleLine(true)}
  root.addView(search)
  val scroll=ScrollView(this);list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};scroll.addView(list);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
@@ -68,3 +68,4 @@ class MainActivity:Activity(){
  }
  }
 }
+
