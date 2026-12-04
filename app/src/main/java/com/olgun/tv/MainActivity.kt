@@ -19,38 +19,26 @@ import androidx.media3.ui.PlayerView
 class MainActivity : Activity() {
  data class Channel(val name:String,val category:String,val url:String,val direct:Boolean=false)
  private val channels=listOf(
- Channel("Star TV","Ulusal TV","https://www.startv.com.tr/canli-yayin"),
- Channel("NOW","Ulusal TV","https://www.nowtv.com.tr/canli-yayin"),
- Channel("ARTE","Sinema","https://www.arte.tv/en/"),
- Channel("TEDx Talks","TED, eğitim ve bilim","https://www.youtube.com/@TEDx"),
- Channel("Crash Course","TED, eğitim ve bilim","https://www.youtube.com/@crashcourse"),
- Channel("Computerphile","TED, eğitim ve bilim","https://www.youtube.com/@Computerphile"),
- Channel("CNN Türk","Haber","https://www.cnnturk.com/canli-yayin"),
- Channel("TRT World","Haber","https://www.trtworld.com/"),
+ Channel("TRT Haber","Haber","https://trt.daioncdn.net/trt-haber/master.m3u8?app=web",true),
+ Channel("NTV","Haber","https://dogus-live.daioncdn.net/ntv/ntv_720p.m3u8",true),
+ Channel("CNN Türk","Haber","https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8",true),
+ Channel("Haber Global","Haber","https://haberglobal-live.daioncdn.net/haberglobal/haberglobal.m3u8",true),
+ Channel("Halk TV","Haber","https://halktv.daioncdn.net/halktv/master.m3u8",true),
+ Channel("Sözcü TV","Haber","https://szctv.daioncdn.net/szctv/master.m3u8",true),
+ Channel("TV100","Haber","https://tv100.daioncdn.net/tv100/master.m3u8",true),
+ Channel("France 24","Haber","https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8",true),
  Channel("TRT 1","Ulusal TV","https://tv-trt1.medya.trt.com.tr/master.m3u8",true),
- Channel("Kanal D","Ulusal TV","https://www.kanald.com.tr/canli-yayin"),
- Channel("ATV","Ulusal TV","https://www.atv.com.tr/canli-yayin"),
- Channel("Show TV","Ulusal TV","https://www.showtv.com.tr/canli-yayin"),
+ Channel("TRT Avaz","Ulusal TV","https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8",true),
  Channel("TRT 2","Sinema","https://tv-trt2.medya.trt.com.tr/master.m3u8",true),
- Channel("TRT Belgesel","Belgesel","https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8",true),
- Channel("NASA+","Belgesel","https://plus.nasa.gov/"),
- Channel("DW Documentary","Belgesel","https://www.youtube.com/@DWDocumentary"),
- Channel("TED","TED, eğitim ve bilim","https://www.ted.com/talks"),
- Channel("TED-Ed","TED, eğitim ve bilim","https://ed.ted.com/"),
- Channel("Khan Academy","TED, eğitim ve bilim","https://www.khanacademy.org/"),
- Channel("MIT OpenCourseWare","TED, eğitim ve bilim","https://ocw.mit.edu/"),
- Channel("BBC Learning English","TED, eğitim ve bilim","https://www.bbc.co.uk/learningenglish"),
- Channel("TRT Haber","Haber","https://tv-trthaber.medya.trt.com.tr/master.m3u8",true),
- Channel("NTV","Haber","https://www.ntv.com.tr/canli-yayin"),
- Channel("France 24","Haber","https://www.france24.com/en/live"),
- Channel("DW","Haber","https://www.dw.com/en/live-tv/s-100825"))
+ Channel("TRT Belgesel","Belgesel","https://trt.daioncdn.net/trt-belgesel/master.m3u8?app=web",true),
+ Channel("DMAX","Belgesel","https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8",true))
  private lateinit var player:ExoPlayer
  private lateinit var video:PlayerView
  private lateinit var web:WebView
  private lateinit var rootLayout:LinearLayout
  private var fullscreen=false
  private var active:Channel?=null
- private val order=listOf("Haber","Ulusal TV","Sinema","Belgesel","TED, eğitim ve bilim")
+ private val order=listOf("Haber","Ulusal TV","Sinema","Belgesel","TED","Eğitim ve bilim")
  private lateinit var list:LinearLayout
  private lateinit var search:EditText
  private lateinit var status:TextView
@@ -63,7 +51,7 @@ class MainActivity : Activity() {
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(12),dp(12),dp(8));setBackgroundColor(Color.rgb(248,250,252))}
  rootLayout=root
  setContentView(root)
- root.setOnApplyWindowInsetsListener { v, insets -> v.setPadding(dp(12),insets.systemWindowInsetTop+dp(12),dp(12),insets.systemWindowInsetBottom+dp(8)); insets }
+ root.setOnApplyWindowInsetsListener { v, insets -> if(fullscreen)v.setPadding(0,0,0,0) else v.setPadding(dp(12),insets.systemWindowInsetTop+dp(12),dp(12),insets.systemWindowInsetBottom+dp(8)); insets }
  root.addView(TextView(this).apply{text="TV  •  Canlı yayın ve eğitim";textSize=22f;setTextColor(Color.rgb(15,23,42))})
  player=ExoPlayer.Builder(this).build()
  player.addListener(object:androidx.media3.common.Player.Listener{override fun onPlayerError(error:androidx.media3.common.PlaybackException){status.text="Yayın açılamadı: "+(active?.name?:"");Toast.makeText(this@MainActivity,"Yayın şu anda erişilemiyor.",Toast.LENGTH_LONG).show()}})
@@ -87,8 +75,8 @@ class MainActivity : Activity() {
  }
  private fun refresh(){
  list.removeAllViews()
- val colors=listOf("#DC2626","#2563EB","#7C3AED","#059669","#D97706")
- val symbols=listOf("📰","📺","🎬","🌍","🎓")
+ val colors=listOf("#DC2626","#2563EB","#7C3AED","#059669","#D97706","#0369A1")
+ val symbols=listOf("📰","📺","🎬","🌍","🎓","🔬")
  order.forEachIndexed{index,cat->
  val items=channels.filter{it.category==cat&&(category=="Tümü"||category==cat||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}
  if(items.isNotEmpty()){
@@ -118,8 +106,11 @@ class MainActivity : Activity() {
  fullscreen=!fullscreen
  requestedOrientation=if(fullscreen)android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
  for(i in 0 until rootLayout.childCount){val child=rootLayout.getChildAt(i);if(child!=video)child.visibility=if(fullscreen||child==web)View.GONE else View.VISIBLE}
+ rootLayout.setPadding(if(fullscreen)0 else dp(12),0,if(fullscreen)0 else dp(12),0)
+ video.resizeMode=if(fullscreen)androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
  video.layoutParams=if(fullscreen)LinearLayout.LayoutParams(-1,0,1f) else LinearLayout.LayoutParams(-1,dp(200))
  window.decorView.systemUiVisibility=if(fullscreen)5894 else 0
+ rootLayout.requestApplyInsets()
  }
  override fun onBackPressed(){if(fullscreen)toggleFull() else super.onBackPressed()}
  override fun onStop(){super.onStop();player.pause();web.onPause()}
