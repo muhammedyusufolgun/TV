@@ -135,7 +135,7 @@ class MainActivity:Activity(){
  Channel("Fox 26 Houston","Haber","https://www.fox26houston.com/live","US"),
  Channel("Fox 13 Seattle","Haber","https://www.fox13seattle.com/live","US")
  )
- private val order=listOf("Haber","Ulusal","Film","Dizi","Belgesel","Eğitim")
+ private val order=listOf("Ulusal","Haber","Film","Dizi","Belgesel","Eğitim")
  private lateinit var list:LinearLayout
  private lateinit var search:EditText
  private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
@@ -154,13 +154,16 @@ class MainActivity:Activity(){
  }
  private fun refresh(){
  list.removeAllViews()
- for(domestic in listOf(true,false))for((idx,cat) in order.withIndex()){
+ var channelNumber=0
+ for((idx,cat) in order.withIndex())for(domestic in listOf(true,false)){
  val items=channels.filter{(it.country=="TR")==domestic&&it.category==cat&&it.name.contains(search.text.toString(),true)}.sortedWith(compareBy<Channel>{val rank=listOf("TRT Haber","NTV","CNN Türk","A Haber","Haber Global","Halk TV","TV100","TRT 1","ATV","Kanal D","Show TV","NOW","Star TV","TV8","Kanal 7","TRT 2","TRT Belgesel","BBC News","CNN","Al Jazeera English","DW","France 24").indexOf(it.name);if(rank<0)999 else rank}.thenBy{it.name})
  if(items.isEmpty())continue
- val color=Color.parseColor(listOf("#B91C1C","#1D4ED8","#7C3AED","#BE185D","#047857","#0369A1")[idx])
+ val color=Color.parseColor(listOf("#1D4ED8","#B91C1C","#7C3AED","#BE185D","#047857","#0369A1")[idx])
  list.addView(TextView(this).apply{text=(if(domestic)"Yerli" else "Yabancı")+" • "+cat;textSize=13f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(color);setPadding(0,dp(12),0,dp(6))})
  for(c in items){
+ channelNumber++
  val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(12),dp(8),dp(12),dp(8));setBackgroundColor(Color.WHITE);setOnClickListener{try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(c.url)).addCategory(Intent.CATEGORY_BROWSABLE))}catch(e:Exception){Toast.makeText(this@MainActivity,"Tarayıcı bulunamadı",Toast.LENGTH_LONG).show()}}}
+ row.addView(TextView(this).apply{text=channelNumber.toString();textSize=14f;gravity=Gravity.CENTER;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.rgb(100,116,139))},LinearLayout.LayoutParams(dp(36),-2))
  row.addView(TextView(this).apply{text=c.name;textSize=16f;setTextColor(Color.rgb(15,23,42));setSingleLine(true);ellipsize=android.text.TextUtils.TruncateAt.END;setPadding(dp(12),0,dp(8),0)},LinearLayout.LayoutParams(0,-2,1f))
  row.addView(TextView(this).apply{text="›";textSize=25f;setTextColor(Color.GRAY)})
  list.addView(row,LinearLayout.LayoutParams(-1,dp(54)))
