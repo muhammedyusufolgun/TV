@@ -1,0 +1,19 @@
+name: Check TV streams
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python3 scripts/check_streams.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stream-test-report
+          path: stream-report.json
