@@ -17,6 +17,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Test and remove unreachable channels before build
+        run: |
+          python3 scripts/check_streams.py
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path("app/src/main/java/com/olgun/tv/MainActivity.kt")
+          report=json.loads(Path("stream-report.json").read_text())
+          good={x["url"] for x in report if x["reachable"]}
+          assert good, "No reachable channels"
+          s=p.read_text()
+          s=re.sub(r'^\s*Channel\("[^"]+","[^"]+","(https://[^"]+)"[^\n]*\n',lambda m:m.group(0) if m.group(1) in good else '\n',s,flags=re.M)
+          p.write_text(s)
+          print("Included reachable channels:",len(good))
+          PY
       - run: gradle :app:assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk TV.apk
       - uses: actions/upload-artifact@v4
