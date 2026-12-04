@@ -1,7 +1,11 @@
 package com.olgun.tv
 import android.app.Activity
 import android.os.Bundle
-import android.content.Intent
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.net.Uri
 import android.graphics.Color
 import android.view.View
@@ -42,6 +46,8 @@ class MainActivity : Activity() {
  Channel("DW","Haber","https://www.dw.com/en/live-tv/s-100825"))
  private lateinit var player:ExoPlayer
  private lateinit var video:PlayerView
+ private lateinit var web:WebView
+ private val order=listOf("Haber","Ulusal TV","Sinema","Belgesel","TED, eğitim ve bilim")
  private lateinit var list:LinearLayout
  private lateinit var search:EditText
  private lateinit var status:TextView
@@ -58,11 +64,13 @@ class MainActivity : Activity() {
  player=ExoPlayer.Builder(this).build()
  video=PlayerView(this).apply{player=this@MainActivity.player;visibility=View.GONE}
  root.addView(video,LinearLayout.LayoutParams(-1,dp(200)))
- status=TextView(this).apply{text="Bir kanal seçin. Resmi yayınlar tarayıcıda açılır.";textSize=14f}
+ web=WebView(this).apply{visibility=View.GONE;settings.javaScriptEnabled=true;settings.domStorageEnabled=true;settings.allowFileAccess=false;settings.allowContentAccess=false;webViewClient=object:WebViewClient(){override fun shouldOverrideUrlLoading(view:WebView,request:android.webkit.WebResourceRequest):Boolean = request.url.scheme!="https"};webChromeClient=WebChromeClient()}
+ root.addView(web,LinearLayout.LayoutParams(-1,dp(240)))
+ status=TextView(this).apply{text="İzlemek için bir kanal seçin.";textSize=14f}
  root.addView(status)
  search=EditText(this).apply{hint="Kanal ara";setSingleLine(true)}
  root.addView(search)
- val categories=listOf("Tümü","Ulusal TV","Sinema","Belgesel","TED, eğitim ve bilim","Haber","Favoriler")
+ val categories=listOf("Tümü")+order+listOf("Favoriler")
  val spinner=Spinner(this)
  spinner.adapter=ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,categories)
  root.addView(spinner)
@@ -71,14 +79,35 @@ class MainActivity : Activity() {
  search.addTextChangedListener(object:TextWatcher{override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){};override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){refresh()};override fun afterTextChanged(s:Editable?) {}})
  refresh()
  }
- private fun refresh(){list.removeAllViews();channels.filter{(category=="Tümü"||category==it.category||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}.forEach{c->
- val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;setBackgroundColor(Color.WHITE)}
- val b=Button(this).apply{text=c.name;isAllCaps=false;setOnClickListener{open(c)}}
- row.addView(b,LinearLayout.LayoutParams(0,dp(56),1f))
- row.addView(Button(this).apply{text=if(c.name in favorites)"★" else "☆";setOnClickListener{if(!favorites.add(c.name))favorites.remove(c.name);getPreferences(0).edit().putStringSet("favorites",favorites.toSet()).apply();refresh()}},LinearLayout.LayoutParams(dp(64),dp(56)))
+ private fun refresh(){
+ list.removeAllViews()
+ val colors=listOf("#DC2626","#2563EB","#7C3AED","#059669","#D97706")
+ val symbols=listOf("📰","📺","🎬","🌍","🎓")
+ order.forEachIndexed{index,cat->
+ val items=channels.filter{it.category==cat&&(category=="Tümü"||category==cat||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}
+ if(items.isNotEmpty()){
+ list.addView(TextView(this).apply{text=cat;textSize=19f;setTextColor(Color.parseColor(colors[index]));setPadding(0,dp(12),0,dp(6))})
+ items.chunked(3).forEach{chunk->
+ val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+ chunk.forEach{c->
+ val tile=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(4),dp(6),dp(4),dp(4));background=GradientDrawable().apply{setColor(Color.WHITE);cornerRadius=dp(10).toFloat();setStroke(dp(1),Color.LTGRAY)};setOnClickListener{open(c)}}
+ val emblem=TextView(this).apply{text=symbols[index]+"\n"+c.name;gravity=Gravity.CENTER;textSize=15f;setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(Color.parseColor(colors[index]));cornerRadius=dp(8).toFloat()}}
+ tile.addView(emblem,LinearLayout.LayoutParams(-1,dp(74)))
+ tile.addView(TextView(this).apply{text=if(c.name in favorites)"★" else "☆";gravity=Gravity.CENTER;textSize=22f;setOnClickListener{if(!favorites.add(c.name))favorites.remove(c.name);getPreferences(0).edit().putStringSet("favorites",favorites.toSet()).apply();refresh()}},LinearLayout.LayoutParams(-1,dp(32)))
+ row.addView(tile,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(3),dp(3),dp(3),dp(3))})
+ }
+ repeat(3-chunk.size){row.addView(View(this),LinearLayout.LayoutParams(0,1,1f))}
  list.addView(row)
- }}
- private fun open(c:Channel){status.text=c.name;if(c.direct){video.visibility=View.VISIBLE;player.setMediaItem(MediaItem.fromUri(c.url));player.prepare();player.play()}else{player.pause();video.visibility=View.GONE;try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(c.url)))}catch(e:Exception){status.text="Yayın açılamadı."}}}
- override fun onStop(){super.onStop();player.pause()}
- override fun onDestroy(){player.release();super.onDestroy()}
+ }
+ }
+ }
+ }
+ private fun open(c:Channel){
+ status.text=c.name
+ if(c.direct){web.stopLoading();web.visibility=View.GONE;video.visibility=View.VISIBLE;player.setMediaItem(MediaItem.fromUri(c.url));player.prepare();player.play()}
+ else{player.pause();video.visibility=View.GONE;web.visibility=View.VISIBLE;web.loadUrl(c.url)}
+ }
+ override fun onStop(){super.onStop();player.pause();web.onPause()}
+ override fun onResume(){super.onResume();if(::web.isInitialized)web.onResume()}
+ override fun onDestroy(){player.release();web.destroy();super.onDestroy()}
 }
