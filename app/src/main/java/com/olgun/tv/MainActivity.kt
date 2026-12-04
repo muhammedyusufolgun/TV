@@ -17,8 +17,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.ui.PlayerView
 
 class MainActivity : Activity() {
- data class Channel(val name:String,val category:String,val url:String,val direct:Boolean=false)
- private val channels=listOf(
+ data class Channel(val name:String,val category:String,val url:String,val direct:Boolean=false,val country:String="TR")
+ private val channels=mutableListOf(
  Channel("TRT Haber","Haber","https://trt.daioncdn.net/trt-haber/master.m3u8?app=web",true),
  Channel("NTV","Haber","https://dogus-live.daioncdn.net/ntv/ntv_720p.m3u8",true),
  Channel("CNN Türk","Haber","https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8",true),
@@ -26,7 +26,7 @@ class MainActivity : Activity() {
  Channel("Halk TV","Haber","https://halktv.daioncdn.net/halktv/master.m3u8",true),
  Channel("Sözcü TV","Haber","https://szctv.daioncdn.net/szctv/master.m3u8",true),
  Channel("TV100","Haber","https://tv100.daioncdn.net/tv100/master.m3u8",true),
- Channel("France 24","Haber","https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8",true),
+ Channel("France 24","Haber","https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8",true,"FR"),
  Channel("TRT 1","Ulusal TV","https://tv-trt1.medya.trt.com.tr/master.m3u8",true),
  Channel("TRT Avaz","Ulusal TV","https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8",true),
  Channel("TRT 2","Sinema","https://tv-trt2.medya.trt.com.tr/master.m3u8",true),
@@ -72,13 +72,41 @@ class MainActivity : Activity() {
  spinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:AdapterView<*>?){};override fun onItemSelected(p:AdapterView<*>?,v:View?,pos:Int,id:Long){category=categories[pos];refresh()}}
  search.addTextChangedListener(object:TextWatcher{override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){};override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){refresh()};override fun afterTextChanged(s:Editable?) {}})
  refresh()
+ updateCatalog()
+ }
+ private fun updateCatalog(){
+ fun merge(raw:String){
+ val array=org.json.JSONArray(raw)
+ for(i in 0 until array.length()){
+ val item=array.getJSONObject(i)
+ val name=item.optString("name").trim()
+ val cat=item.optString("category")
+ val url=item.optString("url")
+ val country=item.optString("country")
+ if(name.isBlank()||name.length>80||cat !in order||country.length!=2||!item.optBoolean("approved")||!item.optBoolean("familySafe")||!item.optBoolean("free")||item.optString("permission").isBlank())continue
+ if(!url.startsWith("https://")||!android.net.Uri.parse(url).path.orEmpty().endsWith(".m3u8",true))continue
+ if(channels.none{it.name.equals(name,true)||it.url==url})channels.add(Channel(name,cat,url,true,country))
+ }
+ }
+ try{merge(getPreferences(0).getString("catalog","[]")?:"[]")}catch(_:Exception){}
+ refresh()
+ Thread{
+ try{
+ val conn=java.net.URL("https://raw.githubusercontent.com/muhammedyusufolgun/TV/main/catalog.json").openConnection() as javax.net.ssl.HttpsURLConnection
+ conn.connectTimeout=5000;conn.readTimeout=5000;conn.instanceFollowRedirects=false
+ val raw=try{conn.inputStream.bufferedReader().use{it.readText()}}finally{conn.disconnect()}
+ if(raw.length>250000)return@Thread
+ org.json.JSONArray(raw)
+ runOnUiThread{if(!isFinishing&&!isDestroyed){try{merge(raw);getPreferences(0).edit().putString("catalog",raw).apply();refresh()}catch(_:Exception){}}}
+ }catch(_:Exception){}
+ }.start()
  }
  private fun refresh(){
  list.removeAllViews()
  val colors=listOf("#DC2626","#2563EB","#7C3AED","#059669","#D97706","#0369A1")
  val symbols=listOf("📰","📺","🎬","🌍","🎓","🔬")
  order.forEachIndexed{index,cat->
- val items=channels.filter{it.category==cat&&(category=="Tümü"||category==cat||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}
+ val items=channels.filter{it.category==cat&&(category=="Tümü"||category==cat||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}.sortedBy{if(it.country=="TR")0 else 1}
  if(items.isNotEmpty()){
  list.addView(TextView(this).apply{text=cat;textSize=19f;setTextColor(Color.parseColor(colors[index]));setPadding(0,dp(12),0,dp(6))})
  items.chunked(3).forEach{chunk->
