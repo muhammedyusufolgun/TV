@@ -38,6 +38,9 @@ class MainActivity : Activity() {
  private lateinit var rootLayout:LinearLayout
  private var fullscreen=false
  private var active:Channel?=null
+ private var attempts=0
+ private val handler=android.os.Handler(android.os.Looper.getMainLooper())
+ private var generation=0
  private val order=listOf("Haber","Ulusal TV","Sinema","Belgesel","TED","Eğitim ve bilim")
  private lateinit var list:LinearLayout
  private lateinit var search:EditText
@@ -53,8 +56,20 @@ class MainActivity : Activity() {
  setContentView(root)
  root.setOnApplyWindowInsetsListener { v, insets -> if(fullscreen)v.setPadding(0,0,0,0) else v.setPadding(dp(12),insets.systemWindowInsetTop+dp(12),dp(12),insets.systemWindowInsetBottom+dp(8)); insets }
  root.addView(TextView(this).apply{text="TV  •  Canlı yayın ve eğitim";textSize=22f;setTextColor(Color.rgb(15,23,42))})
- player=ExoPlayer.Builder(this).build()
- player.addListener(object:androidx.media3.common.Player.Listener{override fun onPlayerError(error:androidx.media3.common.PlaybackException){status.text="Yayın açılamadı: "+(active?.name?:"");Toast.makeText(this@MainActivity,"Yayın şu anda erişilemiyor.",Toast.LENGTH_LONG).show()}})
+ val http=androidx.media3.datasource.DefaultHttpDataSource.Factory().setConnectTimeoutMs(12000).setReadTimeoutMs(20000).setUserAgent("TV Android Media3")
+ player=ExoPlayer.Builder(this).setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this).setDataSourceFactory(http)).build()
+ player.addListener(object:androidx.media3.common.Player.Listener{
+ override fun onPlaybackStateChanged(state:Int){if(state==androidx.media3.common.Player.STATE_READY){status.text=(active?.name?:"")+" • Canlı";attempts=0}}
+ override fun onPlayerError(error:androidx.media3.common.PlaybackException){
+ val c=active?:return
+ val token=generation
+ val code=(error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
+ if(attempts<2 && (code==null||code>=500) && error.errorCode in 2000..2002){
+ attempts++;status.text=c.name+" • Yeniden bağlanılıyor ("+attempts+"/2)"
+ handler.postDelayed({if(token==generation&&!isFinishing&&!isDestroyed){player.prepare();player.play()}},2000L*attempts)
+ }else{status.text=c.name+" • "+(if(code!=null)"HTTP "+code else error.errorCodeName);Toast.makeText(this@MainActivity,status.text,Toast.LENGTH_LONG).show()}
+ }
+ })
  video=PlayerView(this).apply{player=this@MainActivity.player;visibility=View.GONE}
  root.addView(video,LinearLayout.LayoutParams(-1,dp(200)))
  web=WebView(this).apply{visibility=View.GONE;settings.javaScriptEnabled=true;settings.domStorageEnabled=true;settings.allowFileAccess=false;settings.allowContentAccess=false;webViewClient=object:WebViewClient(){override fun shouldOverrideUrlLoading(view:WebView,request:android.webkit.WebResourceRequest):Boolean = request.url.scheme!="https"};webChromeClient=WebChromeClient()}
@@ -85,7 +100,8 @@ class MainActivity : Activity() {
  val country=item.optString("country")
  if(name.isBlank()||name.length>80||cat !in order||country.length!=2||!item.optBoolean("approved")||!item.optBoolean("familySafe")||!item.optBoolean("free")||item.optString("permission").isBlank())continue
  if(!url.startsWith("https://")||!android.net.Uri.parse(url).path.orEmpty().endsWith(".m3u8",true))continue
- if(channels.none{it.name.equals(name,true)||it.url==url})channels.add(Channel(name,cat,url,true,country))
+ val existing=channels.indexOfFirst{it.name.equals(name,true)}
+ if(existing>=0)channels[existing]=Channel(name,cat,url,true,country) else if(channels.none{it.url==url})channels.add(Channel(name,cat,url,true,country))
  }
  }
  try{merge(getPreferences(0).getString("catalog","[]")?:"[]")}catch(_:Exception){}
@@ -125,10 +141,11 @@ class MainActivity : Activity() {
  }
  }
  private fun open(c:Channel){
- status.text=c.name
+ generation++;attempts=0
+ status.text=c.name+" • Bağlanıyor…"
  web.stopLoading();web.visibility=View.GONE;player.stop();video.visibility=View.GONE;active=null
  if(!c.direct){status.text=c.name+" — Doğrudan izinli yayın adresi henüz mevcut değil.";return}
- active=c;video.visibility=View.VISIBLE;player.setMediaItem(MediaItem.fromUri(c.url));player.prepare();player.play()
+ active=c;video.visibility=View.VISIBLE;player.setMediaItem(MediaItem.Builder().setUri(c.url).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).build());player.prepare();player.play()
  }
  private fun toggleFull(){
  fullscreen=!fullscreen
@@ -143,5 +160,5 @@ class MainActivity : Activity() {
  override fun onBackPressed(){if(fullscreen)toggleFull() else super.onBackPressed()}
  override fun onStop(){super.onStop();player.pause();web.onPause()}
  override fun onResume(){super.onResume();if(::web.isInitialized)web.onResume()}
- override fun onDestroy(){player.release();web.destroy();super.onDestroy()}
+ override fun onDestroy(){handler.removeCallbacksAndMessages(null);player.release();web.destroy();super.onDestroy()}
 }
