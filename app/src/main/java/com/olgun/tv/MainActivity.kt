@@ -177,7 +177,9 @@ class MainActivity:Activity(){
  private fun refresh(){
  list.removeAllViews()
  var channelNumber=0
- for((idx,cat) in order.withIndex())for(domestic in listOf(true,false)){
+ val groups=listOf(true to "Ulusal",true to "Haber",false to "Ulusal",false to "Haber")+order.filter{it!="Ulusal"&&it!="Haber"}.flatMap{cat->listOf(true to cat,false to cat)}
+ for((domestic,cat) in groups){
+ val idx=order.indexOf(cat)
  val items=channels.filter{(it.country=="TR")==domestic&&it.category==cat&&it.name.contains(search.text.toString(),true)}.sortedWith(compareBy<Channel>{val rank=listOf("TRT Haber","NTV","CNN Türk","A Haber","Haber Global","Halk TV","TV100","TRT 1","ATV","Kanal D","Show TV","NOW","Star TV","TV8","Kanal 7","TRT 2","TRT Belgesel","BBC News","CNN","Al Jazeera English","DW","France 24").indexOf(it.name);if(rank<0)999 else rank}.thenBy{it.name})
  if(items.isEmpty())continue
  val color=Color.parseColor(listOf("#1D4ED8","#B91C1C","#7C3AED","#BE185D","#047857","#0369A1")[idx])
