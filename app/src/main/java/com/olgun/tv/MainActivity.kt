@@ -144,7 +144,7 @@ class MainActivity:Activity(){
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(248,250,252))}
  setContentView(root)
  root.setOnApplyWindowInsetsListener{v,i->v.setPadding(dp(10),i.systemWindowInsetTop+dp(8),dp(10),i.systemWindowInsetBottom);i}
- root.addView(TextView(this).apply{text="TV";textSize=30f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(Color.BLACK);cornerRadius=0f};gravity=Gravity.CENTER;setPadding(0,dp(12),0,dp(12))})
+ root.addView(TextView(this).apply{text="TV";textSize=30f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(Color.BLACK);cornerRadius=dp(16).toFloat()};gravity=Gravity.CENTER;setPadding(0,dp(12),0,dp(12))})
  search=EditText(this).apply{hint="Kanal ara";setSingleLine(true);setPadding(dp(16),dp(12),dp(16),dp(12));background=GradientDrawable().apply{setColor(Color.WHITE);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.rgb(226,232,240))}}
  root.addView(search)
  val scroll=ScrollView(this);list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};scroll.addView(list);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
