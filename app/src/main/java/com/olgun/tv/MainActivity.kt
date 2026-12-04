@@ -19,8 +19,6 @@ import androidx.media3.ui.PlayerView
 class MainActivity : Activity() {
  data class Channel(val name:String,val category:String,val url:String,val direct:Boolean=false,val country:String="TR")
  private val channels=mutableListOf(
- Channel("TRT Haber","Haber","https://tv-trthaber.medya.trt.com.tr/master.m3u8",true),
- Channel("NTV","Haber","https://dogus-live.daioncdn.net/ntv/ntv_720p.m3u8",true),
  Channel("24 TV","Haber","https://turkmedya-live.ercdn.net/tv24/tv24.m3u8",true),
  Channel("TRT World","Haber","https://tv-trtworld.live.trt.com.tr/master_720.m3u8",true),
  Channel("360 TV","Ulusal TV","https://turkmedya-live.ercdn.net/tv360/tv360.m3u8",true),
@@ -29,8 +27,7 @@ class MainActivity : Activity() {
  Channel("Haber Global","Haber","https://haberglobal-live.daioncdn.net/haberglobal/haberglobal.m3u8",true),
  Channel("Halk TV","Haber","https://halktv.daioncdn.net/halktv/master.m3u8",true),
  Channel("Sözcü TV","Haber","https://szctv.daioncdn.net/szctv/master.m3u8",true),
- Channel("TV100","Haber","https://tv100.daioncdn.net/tv100/master.m3u8",true),
- Channel("France 24","Haber","https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8",true,"FR"),
+ Channel("France 24","Haber","https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8",true,"FR"),
  Channel("TRT 1","Ulusal TV","https://tv-trt1.medya.trt.com.tr/master.m3u8",true),
  Channel("TRT Avaz","Ulusal TV","https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8",true),
  Channel("TRT 2","Sinema","https://tv-trt2.medya.trt.com.tr/master.m3u8",true),
@@ -43,6 +40,7 @@ class MainActivity : Activity() {
  private var fullscreen=false
  private var active:Channel?=null
  private var attempts=0
+ private val unavailable=mutableSetOf<String>()
  private val handler=android.os.Handler(android.os.Looper.getMainLooper())
  private var generation=0
  private val order=listOf("Haber","Ulusal TV","Sinema","Belgesel","TED","Eğitim ve bilim")
@@ -71,7 +69,7 @@ class MainActivity : Activity() {
  if(attempts<2 && (code==null||code>=500) && error.errorCode in 2000..2002){
  attempts++;status.text=c.name+" • Yeniden bağlanılıyor ("+attempts+"/2)"
  handler.postDelayed({if(token==generation&&!isFinishing&&!isDestroyed){player.prepare();player.play()}},2000L*attempts)
- }else{status.text=c.name+" • "+(if(code==403)"Yayıncı erişime izin vermiyor (403)" else if(code==404)"Yayın adresi bulunamadı (404)" else if(code!=null)"HTTP "+code else error.errorCodeName);Toast.makeText(this@MainActivity,status.text,Toast.LENGTH_LONG).show()}
+ }else{if(code==403||code==404||code==410){unavailable.add(c.url);refresh()};status.text=c.name+" • "+(if(code==403)"Yayıncı erişime izin vermiyor (403)" else if(code==404)"Yayın adresi bulunamadı (404)" else if(code!=null)"HTTP "+code else error.errorCodeName);Toast.makeText(this@MainActivity,status.text,Toast.LENGTH_LONG).show()}
  }
  })
  video=PlayerView(this).apply{player=this@MainActivity.player;visibility=View.GONE}
@@ -92,6 +90,21 @@ class MainActivity : Activity() {
  search.addTextChangedListener(object:TextWatcher{override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){};override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){refresh()};override fun afterTextChanged(s:Editable?) {}})
  refresh()
  updateCatalog()
+ checkStreams()
+ }
+ private fun checkStreams(){
+ val snapshot=channels.toList()
+ Thread{
+ val failed=mutableSetOf<String>()
+ snapshot.forEach{c->
+ try{
+ val conn=java.net.URL(c.url).openConnection() as javax.net.ssl.HttpsURLConnection
+ conn.connectTimeout=5000;conn.readTimeout=5000;conn.setRequestProperty("User-Agent","TV Android Media3")
+ try{if(conn.responseCode in listOf(403,404,410))failed.add(c.url)}finally{conn.disconnect()}
+ }catch(_:Exception){}
+ }
+ runOnUiThread{if(!isDestroyed&&!isFinishing){unavailable.addAll(failed);refresh()}}
+ }.start()
  }
  private fun updateCatalog(){
  fun merge(raw:String){
@@ -126,7 +139,7 @@ class MainActivity : Activity() {
  val colors=listOf("#DC2626","#2563EB","#7C3AED","#059669","#D97706","#0369A1")
  val symbols=listOf("📰","📺","🎬","🌍","🎓","🔬")
  order.forEachIndexed{index,cat->
- val items=channels.filter{it.category==cat&&(category=="Tümü"||category==cat||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}.sortedBy{if(it.country=="TR")0 else 1}
+ val items=channels.filter{it.url !in unavailable&&it.category==cat&&(category=="Tümü"||category==cat||(category=="Favoriler"&&it.name in favorites))&&it.name.contains(search.text.toString(),true)}.sortedBy{if(it.country=="TR")0 else 1}
  if(items.isNotEmpty()){
  list.addView(TextView(this).apply{text=cat;textSize=19f;setTextColor(Color.parseColor(colors[index]));setPadding(0,dp(12),0,dp(6))})
  items.chunked(3).forEach{chunk->
