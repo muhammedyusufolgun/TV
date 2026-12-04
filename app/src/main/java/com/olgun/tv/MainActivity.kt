@@ -27,12 +27,12 @@ class MainActivity : Activity() {
  Channel("Computerphile","TED, eğitim ve bilim","https://www.youtube.com/@Computerphile"),
  Channel("CNN Türk","Haber","https://www.cnnturk.com/canli-yayin"),
  Channel("TRT World","Haber","https://www.trtworld.com/"),
- Channel("TRT 1","Ulusal TV","https://www.trt1.com.tr/canli-izle"),
+ Channel("TRT 1","Ulusal TV","https://tv-trt1.medya.trt.com.tr/master.m3u8",true),
  Channel("Kanal D","Ulusal TV","https://www.kanald.com.tr/canli-yayin"),
  Channel("ATV","Ulusal TV","https://www.atv.com.tr/canli-yayin"),
  Channel("Show TV","Ulusal TV","https://www.showtv.com.tr/canli-yayin"),
- Channel("TRT 2","Sinema","https://www.trt2.com.tr/"),
- Channel("TRT Belgesel","Belgesel","https://www.trtbelgesel.com.tr/"),
+ Channel("TRT 2","Sinema","https://tv-trt2.medya.trt.com.tr/master.m3u8",true),
+ Channel("TRT Belgesel","Belgesel","https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8",true),
  Channel("NASA+","Belgesel","https://plus.nasa.gov/"),
  Channel("DW Documentary","Belgesel","https://www.youtube.com/@DWDocumentary"),
  Channel("TED","TED, eğitim ve bilim","https://www.ted.com/talks"),
@@ -40,13 +40,16 @@ class MainActivity : Activity() {
  Channel("Khan Academy","TED, eğitim ve bilim","https://www.khanacademy.org/"),
  Channel("MIT OpenCourseWare","TED, eğitim ve bilim","https://ocw.mit.edu/"),
  Channel("BBC Learning English","TED, eğitim ve bilim","https://www.bbc.co.uk/learningenglish"),
- Channel("TRT Haber","Haber","https://www.trthaber.com/canli-yayin-izle.html"),
+ Channel("TRT Haber","Haber","https://tv-trthaber.medya.trt.com.tr/master.m3u8",true),
  Channel("NTV","Haber","https://www.ntv.com.tr/canli-yayin"),
  Channel("France 24","Haber","https://www.france24.com/en/live"),
  Channel("DW","Haber","https://www.dw.com/en/live-tv/s-100825"))
  private lateinit var player:ExoPlayer
  private lateinit var video:PlayerView
  private lateinit var web:WebView
+ private lateinit var rootLayout:LinearLayout
+ private var fullscreen=false
+ private var active:Channel?=null
  private val order=listOf("Haber","Ulusal TV","Sinema","Belgesel","TED, eğitim ve bilim")
  private lateinit var list:LinearLayout
  private lateinit var search:EditText
@@ -58,16 +61,19 @@ class MainActivity : Activity() {
  super.onCreate(savedInstanceState)
  favorites=getPreferences(0).getStringSet("favorites",emptySet())!!.toMutableSet()
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(12),dp(12),dp(8));setBackgroundColor(Color.rgb(248,250,252))}
+ rootLayout=root
  setContentView(root)
  root.setOnApplyWindowInsetsListener { v, insets -> v.setPadding(dp(12),insets.systemWindowInsetTop+dp(12),dp(12),insets.systemWindowInsetBottom+dp(8)); insets }
  root.addView(TextView(this).apply{text="TV  •  Canlı yayın ve eğitim";textSize=22f;setTextColor(Color.rgb(15,23,42))})
  player=ExoPlayer.Builder(this).build()
+ player.addListener(object:androidx.media3.common.Player.Listener{override fun onPlayerError(error:androidx.media3.common.PlaybackException){status.text="Yayın açılamadı: "+(active?.name?:"");Toast.makeText(this@MainActivity,"Yayın şu anda erişilemiyor.",Toast.LENGTH_LONG).show()}})
  video=PlayerView(this).apply{player=this@MainActivity.player;visibility=View.GONE}
  root.addView(video,LinearLayout.LayoutParams(-1,dp(200)))
  web=WebView(this).apply{visibility=View.GONE;settings.javaScriptEnabled=true;settings.domStorageEnabled=true;settings.allowFileAccess=false;settings.allowContentAccess=false;webViewClient=object:WebViewClient(){override fun shouldOverrideUrlLoading(view:WebView,request:android.webkit.WebResourceRequest):Boolean = request.url.scheme!="https"};webChromeClient=WebChromeClient()}
  root.addView(web,LinearLayout.LayoutParams(-1,dp(240)))
  status=TextView(this).apply{text="İzlemek için bir kanal seçin.";textSize=14f}
  root.addView(status)
+ root.addView(Button(this).apply{text="Yatay tam ekran";setOnClickListener{if(active!=null)toggleFull()}})
  search=EditText(this).apply{hint="Kanal ara";setSingleLine(true)}
  root.addView(search)
  val categories=listOf("Tümü")+order+listOf("Favoriler")
@@ -104,9 +110,18 @@ class MainActivity : Activity() {
  }
  private fun open(c:Channel){
  status.text=c.name
- if(c.direct){web.stopLoading();web.visibility=View.GONE;video.visibility=View.VISIBLE;player.setMediaItem(MediaItem.fromUri(c.url));player.prepare();player.play()}
- else{player.pause();video.visibility=View.GONE;web.visibility=View.VISIBLE;web.loadUrl(c.url)}
+ web.stopLoading();web.visibility=View.GONE;player.stop();video.visibility=View.GONE;active=null
+ if(!c.direct){status.text=c.name+" — Doğrudan izinli yayın adresi henüz mevcut değil.";return}
+ active=c;video.visibility=View.VISIBLE;player.setMediaItem(MediaItem.fromUri(c.url));player.prepare();player.play()
  }
+ private fun toggleFull(){
+ fullscreen=!fullscreen
+ requestedOrientation=if(fullscreen)android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+ for(i in 0 until rootLayout.childCount){val child=rootLayout.getChildAt(i);if(child!=video)child.visibility=if(fullscreen||child==web)View.GONE else View.VISIBLE}
+ video.layoutParams=if(fullscreen)LinearLayout.LayoutParams(-1,0,1f) else LinearLayout.LayoutParams(-1,dp(200))
+ window.decorView.systemUiVisibility=if(fullscreen)5894 else 0
+ }
+ override fun onBackPressed(){if(fullscreen)toggleFull() else super.onBackPressed()}
  override fun onStop(){super.onStop();player.pause();web.onPause()}
  override fun onResume(){super.onResume();if(::web.isInitialized)web.onResume()}
  override fun onDestroy(){player.release();web.destroy();super.onDestroy()}
