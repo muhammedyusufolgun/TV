@@ -55,14 +55,15 @@ class MainActivity:Activity(){
  if(items.isEmpty())continue
  val color=Color.parseColor(listOf("#B91C1C","#1D4ED8","#7C3AED","#BE185D","#047857","#0369A1")[idx])
  list.addView(TextView(this).apply{text=(if(domestic)"Yerli" else "Yabancı")+" • "+cat;textSize=19f;setTextColor(color);setPadding(0,dp(12),0,dp(6))})
- for(chunk in items.chunked(3)){
- val row=LinearLayout(this)
- for(c in chunk){
- val tile=TextView(this).apply{text="▶\n"+c.name;gravity=Gravity.CENTER;textSize=15f;setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(color);cornerRadius=dp(10).toFloat()};setOnClickListener{try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(c.url)).addCategory(Intent.CATEGORY_BROWSABLE))}catch(e:Exception){Toast.makeText(this@MainActivity,"Tarayıcı bulunamadı",Toast.LENGTH_LONG).show()}}}
- row.addView(tile,LinearLayout.LayoutParams(0,dp(88),1f).apply{setMargins(dp(3),dp(3),dp(3),dp(3))})
- }
- repeat(3-chunk.size){row.addView(View(this),LinearLayout.LayoutParams(0,1,1f))}
- list.addView(row)
+ for(c in items){
+ val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(12),dp(8),dp(12),dp(8));setBackgroundColor(Color.WHITE);setOnClickListener{try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(c.url)).addCategory(Intent.CATEGORY_BROWSABLE))}catch(e:Exception){Toast.makeText(this@MainActivity,"Tarayıcı bulunamadı",Toast.LENGTH_LONG).show()}}}
+ val emblem=TextView(this).apply{text=c.name.split(" ").take(2).map{it.take(1)}.joinToString("");gravity=Gravity.CENTER;textSize=16f;setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(color);cornerRadius=dp(8).toFloat()}}
+ row.addView(emblem,LinearLayout.LayoutParams(dp(44),dp(44)))
+ row.addView(TextView(this).apply{text=c.name;textSize=16f;setTextColor(Color.rgb(15,23,42));setSingleLine(true);ellipsize=android.text.TextUtils.TruncateAt.END;setPadding(dp(12),0,dp(8),0)},LinearLayout.LayoutParams(0,-2,1f))
+ row.addView(TextView(this).apply{text="›";textSize=25f;setTextColor(Color.GRAY)})
+ list.addView(row,LinearLayout.LayoutParams(-1,dp(64)))
+ list.addView(View(this).apply{setBackgroundColor(Color.rgb(226,232,240))},LinearLayout.LayoutParams(-1,dp(1)))
+
  }
  }
  }
