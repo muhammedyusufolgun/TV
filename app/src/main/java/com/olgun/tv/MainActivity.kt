@@ -19,8 +19,12 @@ import androidx.media3.ui.PlayerView
 class MainActivity : Activity() {
  data class Channel(val name:String,val category:String,val url:String,val direct:Boolean=false,val country:String="TR")
  private val channels=mutableListOf(
- Channel("TRT Haber","Haber","https://trt.daioncdn.net/trt-haber/master.m3u8?app=web",true),
+ Channel("TRT Haber","Haber","https://tv-trthaber.medya.trt.com.tr/master.m3u8",true),
  Channel("NTV","Haber","https://dogus-live.daioncdn.net/ntv/ntv_720p.m3u8",true),
+ Channel("24 TV","Haber","https://turkmedya-live.ercdn.net/tv24/tv24.m3u8",true),
+ Channel("TRT World","Haber","https://tv-trtworld.live.trt.com.tr/master_720.m3u8",true),
+ Channel("360 TV","Ulusal TV","https://turkmedya-live.ercdn.net/tv360/tv360.m3u8",true),
+ Channel("TV4","Ulusal TV","https://turkmedya-live.ercdn.net/tv4/tv4.m3u8",true),
  Channel("CNN Türk","Haber","https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8",true),
  Channel("Haber Global","Haber","https://haberglobal-live.daioncdn.net/haberglobal/haberglobal.m3u8",true),
  Channel("Halk TV","Haber","https://halktv.daioncdn.net/halktv/master.m3u8",true),
@@ -67,7 +71,7 @@ class MainActivity : Activity() {
  if(attempts<2 && (code==null||code>=500) && error.errorCode in 2000..2002){
  attempts++;status.text=c.name+" • Yeniden bağlanılıyor ("+attempts+"/2)"
  handler.postDelayed({if(token==generation&&!isFinishing&&!isDestroyed){player.prepare();player.play()}},2000L*attempts)
- }else{status.text=c.name+" • "+(if(code!=null)"HTTP "+code else error.errorCodeName);Toast.makeText(this@MainActivity,status.text,Toast.LENGTH_LONG).show()}
+ }else{status.text=c.name+" • "+(if(code==403)"Yayıncı erişime izin vermiyor (403)" else if(code==404)"Yayın adresi bulunamadı (404)" else if(code!=null)"HTTP "+code else error.errorCodeName);Toast.makeText(this@MainActivity,status.text,Toast.LENGTH_LONG).show()}
  }
  })
  video=PlayerView(this).apply{player=this@MainActivity.player;visibility=View.GONE}
