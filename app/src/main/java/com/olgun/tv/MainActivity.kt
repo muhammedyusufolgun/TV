@@ -15,6 +15,14 @@ import androidx.media3.ui.PlayerView
 class MainActivity : Activity() {
  data class Channel(val name:String,val category:String,val url:String,val direct:Boolean=false)
  private val channels=listOf(
+ Channel("Star TV","Ulusal TV","https://www.startv.com.tr/canli-yayin"),
+ Channel("NOW","Ulusal TV","https://www.nowtv.com.tr/canli-yayin"),
+ Channel("ARTE","Sinema","https://www.arte.tv/en/"),
+ Channel("TEDx Talks","TED, eğitim ve bilim","https://www.youtube.com/@TEDx"),
+ Channel("Crash Course","TED, eğitim ve bilim","https://www.youtube.com/@crashcourse"),
+ Channel("Computerphile","TED, eğitim ve bilim","https://www.youtube.com/@Computerphile"),
+ Channel("CNN Türk","Haber","https://www.cnnturk.com/canli-yayin"),
+ Channel("TRT World","Haber","https://www.trtworld.com/"),
  Channel("TRT 1","Ulusal TV","https://www.trt1.com.tr/canli-izle"),
  Channel("Kanal D","Ulusal TV","https://www.kanald.com.tr/canli-yayin"),
  Channel("ATV","Ulusal TV","https://www.atv.com.tr/canli-yayin"),
@@ -45,6 +53,7 @@ class MainActivity : Activity() {
  favorites=getPreferences(0).getStringSet("favorites",emptySet())!!.toMutableSet()
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(12),dp(12),dp(8));setBackgroundColor(Color.rgb(248,250,252))}
  setContentView(root)
+ root.setOnApplyWindowInsetsListener { v, insets -> v.setPadding(dp(12),insets.systemWindowInsetTop+dp(12),dp(12),insets.systemWindowInsetBottom+dp(8)); insets }
  root.addView(TextView(this).apply{text="TV  •  Canlı yayın ve eğitim";textSize=22f;setTextColor(Color.rgb(15,23,42))})
  player=ExoPlayer.Builder(this).build()
  video=PlayerView(this).apply{player=this@MainActivity.player;visibility=View.GONE}
