@@ -56,7 +56,6 @@ class MainActivity:Activity(){
  Channel("TRT Türk","Ulusal","https://www.trtturk.com.tr/canli-yayin"),
  Channel("TV4","Ulusal","https://www.tv4.com.tr/canli-yayin"),
  Channel("360","Ulusal","https://www.tv360.com.tr/canli-yayin"),
- Channel("Kanal 24","Haber","https://www.24tv.com.tr/canli-yayin"),
  Channel("Diyanet TV","Eğitim","https://www.diyanet.tv/canli-yayin"),
  Channel("DMAX","Belgesel","https://www.dmax.com.tr/canli-yayin"),
  Channel("TLC","Ulusal","https://www.tlctv.com.tr/canli-yayin"),
@@ -104,7 +103,6 @@ class MainActivity:Activity(){
  Channel("CCTV 1","Ulusal","https://tv.cctv.com/live/cctv1/","CN"),
  Channel("CCTV 2","Eğitim","https://tv.cctv.com/live/cctv2/","CN"),
  Channel("CCTV 14","Eğitim","https://tv.cctv.com/live/cctvchild/","CN"),
- Channel("TRT Müzik","Ulusal","https://www.trtmuzik.net.tr/canli-yayin"),
  Channel("Kanal 3","Ulusal","https://www.kanal3.com.tr/canli-yayin"),
  Channel("Kanal 42","Ulusal","https://www.kanal42.com.tr/canli-yayin"),
  Channel("Kon TV","Ulusal","https://www.kontv.com.tr/canli-yayin"),
@@ -112,7 +110,15 @@ class MainActivity:Activity(){
  Channel("Kanal 23","Ulusal","https://www.kanal23.com/canli-yayin"),
  Channel("Kanal 26","Ulusal","https://www.kanal26.tv/canli-yayin"),
  Channel("Kanal 15","Ulusal","https://www.kanal15.com.tr/canli-yayin"),
- Channel("Kanal 32","Ulusal","https://www.kanal32.com.tr/canli-yayin")
+ Channel("Kanal 32","Ulusal","https://www.kanal32.com.tr/canli-yayin"),
+ Channel("BBC News","Haber","https://www.bbc.com/news/live","GB"),
+ Channel("CNN","Haber","https://www.cnn.com/videos/live","US"),
+ Channel("A2","Dizi","https://www.a2tv.com.tr/canli-yayin"),
+ Channel("Teve2","Dizi","https://www.teve2.com.tr/canli-yayin"),
+ Channel("A Para","Haber","https://www.apara.com.tr/canli-yayin"),
+ Channel("Bloomberg HT","Haber","https://www.bloomberght.com/tv"),
+ Channel("Medi1 TV","Haber","https://www.medi1tv.com/","MA"),
+ Channel("Kanal B","Eğitim","https://www.kanalb.com.tr/canli-yayin")
  )
  private val order=listOf("Haber","Ulusal","Film","Dizi","Belgesel","Eğitim")
  private lateinit var list:LinearLayout
@@ -123,17 +129,18 @@ class MainActivity:Activity(){
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(248,250,252))}
  setContentView(root)
  root.setOnApplyWindowInsetsListener{v,i->v.setPadding(dp(10),i.systemWindowInsetTop+dp(8),dp(10),i.systemWindowInsetBottom);i}
- root.addView(TextView(this).apply{text="TV";textSize=30f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.rgb(15,23,42))})
+ root.addView(TextView(this).apply{text="TV";textSize=30f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.WHITE);setBackgroundColor(Color.BLACK);gravity=Gravity.CENTER;setPadding(0,dp(12),0,dp(12))})
  search=EditText(this).apply{hint="Kanal ara";setSingleLine(true);setPadding(dp(16),dp(12),dp(16),dp(12));background=GradientDrawable().apply{setColor(Color.WHITE);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.rgb(226,232,240))}}
  root.addView(search)
  val scroll=ScrollView(this);list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};scroll.addView(list);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+ root.addView(TextView(this).apply{text="Muhammed Yusuf OLGUN";gravity=Gravity.CENTER;textSize=12f;setTextColor(Color.rgb(160,160,160));setPadding(0,dp(8),0,dp(8))})
  search.addTextChangedListener(object:TextWatcher{override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){};override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){refresh()};override fun afterTextChanged(s:Editable?) {}})
  refresh()
  }
  private fun refresh(){
  list.removeAllViews()
  for(domestic in listOf(true,false))for((idx,cat) in order.withIndex()){
- val items=channels.filter{(it.country=="TR")==domestic&&it.category==cat&&it.name.contains(search.text.toString(),true)}.sortedBy{it.name.lowercase(java.util.Locale.forLanguageTag("tr"))}
+ val items=channels.filter{(it.country=="TR")==domestic&&it.category==cat&&it.name.contains(search.text.toString(),true)}.sortedWith(compareBy<Channel>{val rank=listOf("TRT Haber","NTV","CNN Türk","A Haber","Haber Global","Halk TV","TV100","TRT 1","ATV","Kanal D","Show TV","NOW","Star TV","TV8","Kanal 7","TRT 2","TRT Belgesel","BBC News","CNN","Al Jazeera English","DW","France 24").indexOf(it.name);if(rank<0)999 else rank}.thenBy{it.name})
  if(items.isEmpty())continue
  val color=Color.parseColor(listOf("#B91C1C","#1D4ED8","#7C3AED","#BE185D","#047857","#0369A1")[idx])
  list.addView(TextView(this).apply{text=(if(domestic)"Yerli" else "Yabancı")+" • "+cat;textSize=13f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(color);setPadding(0,dp(12),0,dp(6))})
@@ -142,7 +149,7 @@ class MainActivity:Activity(){
  row.addView(TextView(this).apply{text=c.name;textSize=16f;setTextColor(Color.rgb(15,23,42));setSingleLine(true);ellipsize=android.text.TextUtils.TruncateAt.END;setPadding(dp(12),0,dp(8),0)},LinearLayout.LayoutParams(0,-2,1f))
  row.addView(TextView(this).apply{text="›";textSize=25f;setTextColor(Color.GRAY)})
  list.addView(row,LinearLayout.LayoutParams(-1,dp(54)))
- list.addView(View(this).apply{setBackgroundColor(Color.rgb(226,232,240))},LinearLayout.LayoutParams(-1,dp(1)))
+ list.addView(View(this).apply{setBackgroundColor(Color.rgb(190,200,210))},LinearLayout.LayoutParams(-1,dp(1)))
 
  }
  }
