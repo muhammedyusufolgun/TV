@@ -94,15 +94,6 @@ class MainActivity:Activity(){
  Channel("3sat","Belgesel","https://www.3sat.de/programm/live","DE"),
  Channel("KiKA","Eğitim","https://www.kika.de/livestream","DE"),
  Channel("ARTE","Belgesel","https://www.arte.tv/en/live/","FR"),
- Channel("CCTV 4","Ulusal","https://tv.cctv.com/live/cctv4/","CN"),
- Channel("CCTV 9","Belgesel","https://tv.cctv.com/live/cctv9/","CN"),
- Channel("CCTV 10","Eğitim","https://tv.cctv.com/live/cctv10/","CN"),
- Channel("CCTV 6","Film","https://tv.cctv.com/live/cctv6/","CN"),
- Channel("CCTV 8","Dizi","https://tv.cctv.com/live/cctv8/","CN"),
- Channel("CCTV 13","Haber","https://tv.cctv.com/live/cctv13/","CN"),
- Channel("CCTV 1","Ulusal","https://tv.cctv.com/live/cctv1/","CN"),
- Channel("CCTV 2","Eğitim","https://tv.cctv.com/live/cctv2/","CN"),
- Channel("CCTV 14","Eğitim","https://tv.cctv.com/live/cctvchild/","CN"),
  Channel("Kanal 3","Ulusal","https://www.kanal3.com.tr/canli-yayin"),
  Channel("Kanal 42","Ulusal","https://www.kanal42.com.tr/canli-yayin"),
  Channel("Kon TV","Ulusal","https://www.kontv.com.tr/canli-yayin"),
@@ -118,7 +109,31 @@ class MainActivity:Activity(){
  Channel("A Para","Haber","https://www.apara.com.tr/canli-yayin"),
  Channel("Bloomberg HT","Haber","https://www.bloomberght.com/tv"),
  Channel("Medi1 TV","Haber","https://www.medi1tv.com/","MA"),
- Channel("Kanal B","Eğitim","https://www.kanalb.com.tr/canli-yayin")
+ Channel("Kanal B","Eğitim","https://www.kanalb.com.tr/canli-yayin"),
+ Channel("Ekol TV","Haber","https://www.ekoltv.com.tr/canli-yayin"),
+ Channel("TVNET","Haber","https://www.tvnet.com.tr/canli-yayin"),
+ Channel("A Spor","Ulusal","https://www.aspor.com.tr/canli-yayin"),
+ Channel("TRT Spor","Ulusal","https://www.trtspor.com.tr/canli-yayin-izle"),
+ Channel("TRT Spor Yıldız","Ulusal","https://www.trtspor.com.tr/canli-yayin-izle/trt-spor-yildiz"),
+ Channel("Kanal Avrupa","Ulusal","https://www.kanalavrupa.tv/canli-yayin","DE"),
+ Channel("BRT 1","Ulusal","https://brtk.net/canli-yayin/","CY"),
+ Channel("Al Mayadeen","Haber","https://www.almayadeen.net/live","LB"),
+ Channel("i24NEWS","Haber","https://www.i24news.tv/en/live","IL"),
+ Channel("SABC News","Haber","https://www.sabcnews.com/sabcnews/","ZA"),
+ Channel("ABC7 New York","Haber","https://abc7ny.com/watch/live/","US"),
+ Channel("ABC7 Los Angeles","Haber","https://abc7.com/watch/live/","US"),
+ Channel("ABC7 Chicago","Haber","https://abc7chicago.com/watch/live/","US"),
+ Channel("ABC7 San Francisco","Haber","https://abc7news.com/watch/live/","US"),
+ Channel("ABC13 Houston","Haber","https://abc13.com/watch/live/","US"),
+ Channel("ABC11 Raleigh","Haber","https://abc11.com/watch/live/","US"),
+ Channel("ABC30 Fresno","Haber","https://abc30.com/watch/live/","US"),
+ Channel("6ABC Philadelphia","Haber","https://6abc.com/watch/live/","US"),
+ Channel("Fox 5 New York","Haber","https://www.fox5ny.com/live","US"),
+ Channel("Fox 11 Los Angeles","Haber","https://www.foxla.com/live","US"),
+ Channel("Fox 32 Chicago","Haber","https://www.fox32chicago.com/live","US"),
+ Channel("Fox 4 Dallas","Haber","https://www.fox4news.com/live","US"),
+ Channel("Fox 26 Houston","Haber","https://www.fox26houston.com/live","US"),
+ Channel("Fox 13 Seattle","Haber","https://www.fox13seattle.com/live","US")
  )
  private val order=listOf("Haber","Ulusal","Film","Dizi","Belgesel","Eğitim")
  private lateinit var list:LinearLayout
@@ -129,7 +144,7 @@ class MainActivity:Activity(){
  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(248,250,252))}
  setContentView(root)
  root.setOnApplyWindowInsetsListener{v,i->v.setPadding(dp(10),i.systemWindowInsetTop+dp(8),dp(10),i.systemWindowInsetBottom);i}
- root.addView(TextView(this).apply{text="TV";textSize=30f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.WHITE);setBackgroundColor(Color.BLACK);gravity=Gravity.CENTER;setPadding(0,dp(12),0,dp(12))})
+ root.addView(TextView(this).apply{text="TV";textSize=30f;setTypeface(null,android.graphics.Typeface.BOLD);setTextColor(Color.WHITE);background=GradientDrawable().apply{setColor(Color.BLACK);cornerRadius=0f};gravity=Gravity.CENTER;setPadding(0,dp(12),0,dp(12))})
  search=EditText(this).apply{hint="Kanal ara";setSingleLine(true);setPadding(dp(16),dp(12),dp(16),dp(12));background=GradientDrawable().apply{setColor(Color.WHITE);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.rgb(226,232,240))}}
  root.addView(search)
  val scroll=ScrollView(this);list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};scroll.addView(list);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
