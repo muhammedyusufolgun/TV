@@ -133,7 +133,29 @@ class MainActivity:Activity(){
  Channel("Fox 32 Chicago","Haber","https://www.fox32chicago.com/live","US"),
  Channel("Fox 4 Dallas","Haber","https://www.fox4news.com/live","US"),
  Channel("Fox 26 Houston","Haber","https://www.fox26houston.com/live","US"),
- Channel("Fox 13 Seattle","Haber","https://www.fox13seattle.com/live","US")
+ Channel("Fox 13 Seattle","Haber","https://www.fox13seattle.com/live","US"),
+ Channel("Fox 2 Detroit","Haber","https://www.fox2detroit.com/live","US"),
+ Channel("Fox 9 Minneapolis","Haber","https://www.fox9.com/live","US"),
+ Channel("Fox 10 Phoenix","Haber","https://www.fox10phoenix.com/live","US"),
+ Channel("Fox 13 Tampa","Haber","https://www.fox13news.com/live","US"),
+ Channel("Fox 35 Orlando","Haber","https://www.fox35orlando.com/live","US"),
+ Channel("Fox 5 Atlanta","Haber","https://www.fox5atlanta.com/live","US"),
+ Channel("Fox 29 Philadelphia","Haber","https://www.fox29.com/live","US"),
+ Channel("Fox 5 Washington","Haber","https://www.fox5dc.com/live","US"),
+ Channel("KTVU","Haber","https://www.ktvu.com/live","US"),
+ Channel("Fox 7 Austin","Haber","https://www.fox7austin.com/live","US"),
+ Channel("CBS New York","Haber","https://www.cbsnews.com/newyork/live/","US"),
+ Channel("CBS Los Angeles","Haber","https://www.cbsnews.com/losangeles/live/","US"),
+ Channel("CBS Chicago","Haber","https://www.cbsnews.com/chicago/live/","US"),
+ Channel("CBS Boston","Haber","https://www.cbsnews.com/boston/live/","US"),
+ Channel("CBS Philadelphia","Haber","https://www.cbsnews.com/philadelphia/live/","US"),
+ Channel("CBS Miami","Haber","https://www.cbsnews.com/miami/live/","US"),
+ Channel("CBS Texas","Haber","https://www.cbsnews.com/texas/live/","US"),
+ Channel("CBS Colorado","Haber","https://www.cbsnews.com/colorado/live/","US"),
+ Channel("CBS Minnesota","Haber","https://www.cbsnews.com/minnesota/live/","US"),
+ Channel("CBS Pittsburgh","Haber","https://www.cbsnews.com/pittsburgh/live/","US"),
+ Channel("CBS Sacramento","Haber","https://www.cbsnews.com/sacramento/live/","US"),
+ Channel("CBS Bay Area","Haber","https://www.cbsnews.com/sanfrancisco/live/","US")
  )
  private val order=listOf("Ulusal","Haber","Film","Dizi","Belgesel","Eğitim")
  private lateinit var list:LinearLayout
