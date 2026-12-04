@@ -177,7 +177,7 @@ class MainActivity:Activity(){
  private fun refresh(){
  list.removeAllViews()
  var channelNumber=0
- val groups=listOf(true to "Ulusal",true to "Haber",true to "Film",false to "Film",true to "Dizi",false to "Dizi",true to "Belgesel",false to "Belgesel",false to "Haber",false to "Ulusal",true to "Eğitim",false to "Eğitim")
+ val groups=listOf(true to "Ulusal",true to "Haber",true to "Film",false to "Film",true to "Dizi",false to "Dizi",true to "Belgesel",true to "Eğitim",false to "Belgesel",false to "Haber",false to "Ulusal",false to "Eğitim")
  for((domestic,cat) in groups){
  val idx=order.indexOf(cat)
  val items=channels.filter{(it.country=="TR")==domestic&&it.category==cat&&it.name.contains(search.text.toString(),true)}.sortedWith(compareBy<Channel>{val rank=listOf("TRT Haber","NTV","CNN Türk","A Haber","Haber Global","Halk TV","TV100","TRT 1","ATV","Kanal D","Show TV","NOW","Star TV","TV8","Kanal 7","TRT 2","TRT Belgesel","BBC News","CNN","Al Jazeera English","DW","France 24").indexOf(it.name);if(rank<0)999 else rank}.thenBy{it.name})
